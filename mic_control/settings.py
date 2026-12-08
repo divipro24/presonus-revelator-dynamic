@@ -74,6 +74,8 @@ DEFAULTS = {
     "language": None,           # "ru" or "en"; None: chosen on the first start (see load)
     "tray": True,               # icon in the top bar; with it, closing the window keeps the app running
     "tray_hint": False,         # the "still running in the panel" notice was shown once
+    "osd": True,                # a level changed with the mic's knob pops up under the panel icon (osd.py)
+    "osd_auto_enabled": False,  # the app has turned that popup's GNOME extension on once by itself
     # The Revelator's own settings, remembered to bring them back after it loses power.
     "mic_hw": {"restore": True, "gain": None, "preset": None, "hp_volume": None, "hp_mute": None, "blend": None},
 }

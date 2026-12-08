@@ -1,0 +1,32 @@
+/* Mic Control OSD: the colours of the theme's volume popup (.osd-window), a smaller shape that drops
+   down under the top bar. */
+.mic-control-osd.osd-window {
+    margin: 0;
+    padding: 8px 16px 10px 12px;
+    spacing: 10px;
+    min-width: 200px;
+    text-align: left;
+}
+
+.mic-control-osd.osd-window > * {
+    spacing: 5px;
+}
+
+.mic-control-osd.osd-window StIcon {
+    icon-size: 20px;
+}
+
+.mic-control-osd.osd-window StLabel {
+    margin: 0;
+}
+
+.mic-control-osd.osd-window .mic-control-osd-value {
+    margin-left: 12px;
+    font-weight: normal;
+    font-feature-settings: "tnum";
+}
+
+.mic-control-osd.osd-window .level {
+    min-width: 0;
+    margin: 0;
+}

@@ -35,6 +35,14 @@ find "$share" -name __pycache__ -type d -prune -exec rm -rf {} +
 sed '1s|^#!.*|#!/usr/bin/python3|' "$SRC/mic-control" > "$share/mic-control"
 ln -s "../share/$PKG/mic-control" "$STAGE/usr/bin/mic-control"
 
+# The level popup's GNOME Shell extension (gnome-shell-extension/): GNOME finds it at the next login,
+# the app turns it on by itself.
+EXT_UUID="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["uuid"])' \
+    "$SRC/gnome-shell-extension/metadata.json")"
+install -d "$STAGE/usr/share/gnome-shell/extensions/$EXT_UUID"
+install -m 644 "$SRC/gnome-shell-extension/"{metadata.json,extension.js,stylesheet.css} \
+    "$STAGE/usr/share/gnome-shell/extensions/$EXT_UUID/"
+
 # Access to the mic's control interface for the person at the computer: no separate sudo step.
 # A copy stays next to the app for the command its banner offers.
 install -m 644 "$SRC/udev/70-revelator-dynamic.rules" "$STAGE/usr/lib/udev/rules.d/"
@@ -148,8 +156,9 @@ Description: настройка USB-микрофона PreSonus Revelator Dynami
  самим микрофоном.
  .
  Значок в верхней панели показывает, включён ли микрофон, и остаётся после
- закрытия окна. Интерфейс на русском и английском, есть запуск при входе
- в систему.
+ закрытия окна. Под ним на 3 секунды появляется уровень, когда вы крутите
+ ручку на микрофоне (в GNOME, через расширение «Mic Control OSD» из пакета).
+ Интерфейс на русском и английском, есть запуск при входе в систему.
 EOF
 
 mkdir -p "$OUT"

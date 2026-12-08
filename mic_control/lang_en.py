@@ -185,6 +185,18 @@ EN = {
     "Пока его нет, закрытие окна завершает приложение":
         "The top bar doesn't show app icons: GNOME needs the AppIndicator extension for that. "
         "Until it is there, closing the window quits the app",
+    "Уровень на экране": "On-screen level",
+    "Изменения ручкой на микрофоне на 3 секунды видны под значком в панели":
+        "Changes made with the knob on the microphone show under the top bar icon for 3 seconds",
+    "Расширение GNOME «Mic Control OSD» выключено. Включите его в приложении «Расширения»":
+        "The GNOME extension “Mic Control OSD” is off. Turn it on in the Extensions app",
+    "Расширение GNOME «Mic Control OSD» не запустилось в этой версии GNOME":
+        "The GNOME extension “Mic Control OSD” didn't start in this GNOME version",
+    "Нужно расширение GNOME «Mic Control OSD». Оно ставится вместе с приложением "
+    "и заработает после нового входа в систему":
+        "Needs the GNOME extension “Mic Control OSD”. It is installed with the app "
+        "and starts working after you log in again",
+    "Работает только в GNOME": "Works in GNOME only",
     "Запускать при входе в систему": "Start at login",
     "Без окна — сразу значком в панели": "Without the window — straight to the icon in the top bar",
     "Окно откроется само": "The window opens by itself",

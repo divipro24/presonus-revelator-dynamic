@@ -1,0 +1,11 @@
+{
+    "uuid": "mic-control-osd@mic-control.local",
+    "name": "Mic Control OSD",
+    "description": "On-screen level for the Mic Control app (Микрофон): when the gain or the headphone volume is changed with the knob on a PreSonus Revelator Dynamic, it shows under the app's top bar icon for 3 seconds. Installed together with the app.",
+    "shell-version": [
+        "48",
+        "49",
+        "50"
+    ],
+    "url": "https://github.com/divipro24/presonus-revelator-dynamic"
+}

@@ -15,7 +15,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Gst", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gst, Gtk, Pango  # noqa: E402
 
-from . import chain, desktop, i18n, pw, revelator, settings, tray  # noqa: E402
+from . import chain, desktop, i18n, osd, pw, revelator, settings, tray  # noqa: E402
 from .i18n import _  # noqa: E402
 
 APP_ID = desktop.APP_ID
@@ -52,6 +52,15 @@ VOICES = (("girl", "Девушка"), ("robot", "Робот"), ("brute", "Бру
 VOICE_NAMES = [name for name, _label in VOICES]
 NO_LINK = "Нет связи с самим микрофоном"
 PHONES_TEXT = "Подключённые к разъёму на микрофоне: себя в них слышно без задержки"
+# The "level on screen" row: what it does, or what its GNOME extension is missing (osd.py)
+OSD_TEXTS = {
+    osd.READY: "Изменения ручкой на микрофоне на 3 секунды видны под значком в панели",
+    osd.OFF: "Расширение GNOME «Mic Control OSD» выключено. Включите его в приложении «Расширения»",
+    osd.BROKEN: "Расширение GNOME «Mic Control OSD» не запустилось в этой версии GNOME",
+    osd.MISSING: "Нужно расширение GNOME «Mic Control OSD». Оно ставится вместе с приложением "
+                 "и заработает после нового входа в систему",
+    osd.NO_GNOME: "Работает только в GNOME",
+}
 
 CSS = """
 levelbar.meter trough { min-height: 8px; }
@@ -910,8 +919,25 @@ class MicWindow(Adw.ApplicationWindow):
             self._sync_hw_sensitivity()
         if not self._maybe_restore(prev, state):
             self._remember_hw(state)
+            self._show_knob_level(prev, state)
         self._sync_hw_widgets()
         return False
+
+    def _show_knob_level(self, prev, state):
+        """A level changed on the mic itself (its knob) pops up under the panel icon for 3 seconds.
+        Changes made in this window, and the ones restoring settings, are left out (_hw_quiet)."""
+        app = self.get_application()
+        if prev is None or not self.s["osd"] or app is None or app.osd is None:
+            return
+        now = time.monotonic()
+        if abs(state.gain_db - prev.gain_db) > 0.05 and self._hw_quiet("gain", now):
+            app.osd.show("audio-input-microphone-symbolic", _("Чувствительность"), unit(state.gain_db, "дБ"),
+                         (state.gain_db - revelator.GAIN_MIN) / (revelator.GAIN_MAX - revelator.GAIN_MIN))
+        elif abs(state.hp_volume - prev.hp_volume) > 0.002 and self._hw_quiet("hp_volume", now):
+            app.osd.show("audio-headphones-symbolic", _("Наушники"), percent(state.hp_volume * 100),
+                         state.hp_volume)
+        elif abs(state.blend - prev.blend) > 0.002 and self._hw_quiet("blend", now):
+            app.osd.show("audio-headphones-symbolic", _("Баланс"), blend_text(state.blend), (state.blend + 1) / 2)
 
     def _sync_hw_sensitivity(self):
         ok = self._hw_ok()
@@ -1457,23 +1483,29 @@ class MicWindow(Adw.ApplicationWindow):
         tray_row = Adw.SwitchRow(title=_("Значок в верхней панели"), active=self.s["tray"])
         tray_row.connect("notify::active", self._on_tray_toggle)
         g.add(tray_row)
+        osd_row = Adw.SwitchRow(title=_("Уровень на экране"), active=self.s["osd"])
+        osd_row.connect("notify::active", self._on_osd_toggle)
+        g.add(osd_row)
         auto_row = Adw.SwitchRow(title=_("Запускать при входе в систему"), active=desktop.autostart_enabled())
         auto_row.connect("notify::active", self._on_autostart_toggle)
         g.add(auto_row)
         page.add(g)
         dialog.add(page)
-        self.pref_rows = (tray_row, auto_row)
+        self.pref_rows = (tray_row, osd_row, auto_row)
         dialog.connect("closed", lambda _d: setattr(self, "pref_rows", None))
         self.sync_preferences()
         dialog.present(self)
 
     def sync_preferences(self):
-        """Subtitles that depend on the icon setting and on whether the panel shows icons at all."""
+        """Subtitles that depend on the icon setting, on whether the panel shows icons at all and on the
+        level popup's GNOME extension."""
         if self.pref_rows is None:
             return
-        tray_row, auto_row = self.pref_rows
+        tray_row, osd_row, auto_row = self.pref_rows
         app = self.get_application()
         icon_seen = app is not None and app.can_hide()
+        osd_state = app.osd.state if app is not None and app.osd is not None else osd.NO_GNOME
+        osd_row.set_subtitle(_(OSD_TEXTS[osd_state if self.s["osd"] else osd.READY]))
         tray_row.set_subtitle(
             _("Панель не показывает значки приложений: в GNOME для этого нужно расширение AppIndicator. "
               "Пока его нет, закрытие окна завершает приложение") if self.s["tray"] and not icon_seen
@@ -1499,6 +1531,15 @@ class MicWindow(Adw.ApplicationWindow):
         self._update_autostart(desktop.refresh_autostart, background=self.s["tray"])
         self.sync_preferences()
 
+    def _on_osd_toggle(self, row, _pspec):
+        self.s["osd"] = row.get_active()
+        self._schedule_save(conf=False)
+        app = self.get_application()
+        # Turned on here while the extension is off (in the Extensions app): turn it on as well.
+        if self.s["osd"] and app is not None and app.osd is not None and app.osd.state == osd.OFF:
+            app.osd.enable()
+        self.sync_preferences()
+
     def _on_autostart_toggle(self, row, _pspec):
         if row.get_active() != desktop.autostart_enabled():
             self._update_autostart(desktop.set_autostart, row.get_active(), background=self.s["tray"])
@@ -1516,6 +1557,7 @@ class MicApp(Adw.Application):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
         self.win = None
         self.tray = None
+        self.osd = None
         self.start_hidden = False
         self.add_main_option("background", 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
                              _("Запуститься без окна, значком в панели"), None)
@@ -1577,6 +1619,8 @@ class MicApp(Adw.Application):
         conn = self.get_dbus_connection()
         if conn is None:
             return
+        # The level popup is asked for over the icon's connection: the shell finds the icon by it.
+        self.osd = osd.Osd(conn, on_state=self._on_osd_state)
         try:
             self.tray = tray.Tray(conn, os.path.join(HERE, "icons", "tray"), _("Микрофон"),
                                   on_toggle=self.win._on_toggle_mute_action, on_show=self.show_window,
@@ -1590,6 +1634,18 @@ class MicApp(Adw.Application):
     def _on_tray_available(self, _available):
         if self.win is not None:
             self.win.sync_preferences()
+
+    def _on_osd_state(self, state):
+        """The popup's GNOME extension is installed turned off (GNOME's rule for new extensions): the app
+        turns it on once. Turning it off later in the Extensions app is the user's choice and stays."""
+        if self.win is None:
+            return
+        s = self.win.s
+        if state == osd.OFF and s["osd"] and not s["osd_auto_enabled"]:
+            s["osd_auto_enabled"] = True
+            self.win._schedule_save(conf=False)
+            self.osd.enable()
+        self.win.sync_preferences()
 
     def can_hide(self):
         """Closing the window leaves the app running only where its icon is seen."""

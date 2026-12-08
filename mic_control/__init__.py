@@ -1,3 +1,3 @@
 """Mic Control: the «Микрофон» app for the PreSonus Revelator Dynamic."""
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"

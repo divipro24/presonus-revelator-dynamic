@@ -16,6 +16,9 @@ UNIT="mic-control-chain.service"
 RULE_NAME="70-revelator-dynamic.rules"
 RULE_SYS="/etc/udev/rules.d/$RULE_NAME"
 RULE_PKG="/usr/lib/udev/rules.d/$RULE_NAME"     # installed by the .deb package
+EXT_UUID="mic-control-osd@mic-control.local"   # the level popup's GNOME Shell extension (see below)
+EXT_DEST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$EXT_UUID"
+EXT_FILES=(metadata.json extension.js stylesheet.css)
 
 # A running copy (maybe just the icon in the panel) is asked to quit through its "quit" action.
 quit_running_app() {
@@ -28,7 +31,7 @@ if [[ "${1:-}" == "--uninstall" ]]; then
     systemctl --user disable --now "$UNIT" 2>/dev/null || true
     rm -f "$HOME/.config/systemd/user/$UNIT"
     systemctl --user daemon-reload
-    rm -rf "$DEST" "$BIN" "$DESKTOP" "$AUTOSTART"
+    rm -rf "$DEST" "$BIN" "$DESKTOP" "$AUTOSTART" "$EXT_DEST"
     echo "Удалено. Настройки остались в ~/.config/mic-control (удалите вручную, если не нужны)."
     if [[ -e "$RULE_SYS" ]]; then
         echo "Правило доступа к микрофону удаляется отдельно (спросит пароль):"
@@ -97,6 +100,21 @@ X-Mic-Control=true
 EOF
 update-desktop-database "$(dirname "$DESKTOP")" 2>/dev/null || true
 
+# The level popup under the panel icon (turning the mic's knob) is drawn by GNOME Shell through a small
+# extension. GNOME finds a new or changed extension only at login; the app then turns it on by itself.
+ext_changed=0
+if command -v gnome-shell >/dev/null 2>&1; then
+    for f in "${EXT_FILES[@]}"; do
+        cmp -s "$SRC/gnome-shell-extension/$f" "$EXT_DEST/$f" || ext_changed=1
+    done
+    if (( ext_changed )); then
+        mkdir -p "$EXT_DEST"
+        for f in "${EXT_FILES[@]}"; do
+            install -m 644 "$SRC/gnome-shell-extension/$f" "$EXT_DEST/$f"
+        done
+    fi
+fi
+
 # Restart the processing service so it picks up updated code paths.
 if systemctl --user is-active --quiet "$UNIT"; then
     systemctl --user restart "$UNIT"
@@ -105,6 +123,9 @@ echo "Готово: «Микрофон» есть в меню приложени
 if gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
         --method org.freedesktop.DBus.NameHasOwner "$APP_ID" 2>/dev/null | grep -q true; then
     echo "Приложение сейчас запущено в старой версии: закройте его (меню → «Выйти») и откройте снова."
+fi
+if (( ext_changed )); then
+    echo "Уровень на экране при повороте ручки (расширение GNOME «Mic Control OSD») заработает после нового входа в систему."
 fi
 
 # The udev rule lets the desktop user reach the mic's control interface (mute with the red
