@@ -3,6 +3,10 @@
 Приложение для Linux (GTK4 + libadwaita, PipeWire): управление USB-микрофоном, сделано под PreSonus Revelator Dynamic.
 Подойдёт и любой другой микрофон: если Revelator не найден, берётся первый ALSA-микрофон.
 
+Готовый пакет для Debian и Ubuntu — на странице
+[релизов](https://github.com/divipro24/presonus-revelator-dynamic/releases/latest), как его поставить — в разделе
+[«Установка»](#установка).
+
 ## Окно
 
 Сверху всегда видна панель: круглая кнопка выключения микрофона (красная, когда он выключен) и индикаторы
@@ -158,29 +162,34 @@ sudo install -m 644 ~/.local/share/mic-control/udev/70-revelator-dynamic.rules /
 приложение уже стоит через `install.sh`, перед установкой пакета удалите ту копию (`./install.sh --uninstall`),
 иначе меню будет открывать старую.
 
-Исходный код — на GitHub. `build-deb.sh` и `install.sh` запускаются из его папки:
+### Пакет .deb (Debian и Ubuntu)
+
+Готовый пакет для обычного ПК (amd64) — на странице
+[релизов](https://github.com/divipro24/presonus-revelator-dynamic/releases/latest). Скачать и поставить:
+
+```bash
+wget https://github.com/divipro24/presonus-revelator-dynamic/releases/download/v1.1.0/mic-control_1.1.0_amd64.deb
+sudo apt install ./mic-control_1.1.0_amd64.deb
+```
+
+Для ARM (arm64) или со своими правками в коде пакет собирается из исходного кода. Нужны git и компилятор C
+(`sudo apt install git gcc`):
 
 ```bash
 git clone https://github.com/divipro24/presonus-revelator-dynamic.git && cd presonus-revelator-dynamic
-```
-
-### Пакет .deb (Debian и Ubuntu)
-
-Собрать пакет (нужен компилятор C: `sudo apt install gcc`):
-
-```bash
 ./build-deb.sh
 ```
 
-Поставить (точную команду `build-deb.sh` пишет в конце) — apt сам доставит PipeWire, GTK, libadwaita,
-swh-plugins и всё остальное:
+Поставить собранный пакет (точную команду `build-deb.sh` пишет в конце):
 
 ```bash
 sudo apt install ./dist/mic-control_1.1.0_amd64.deb
 ```
 
-Приложение появится в меню как «Микрофон», из терминала запускается командой `mic-control`. Правило udev для
-доступа к микрофону пакет ставит сам, отдельная команда с паролем не нужна.
+apt сам доставит PipeWire, GTK, libadwaita, swh-plugins и всё остальное. Если он напишет
+`Download is performed unsandboxed as root…`, это не ошибка: установка продолжится. Приложение появится в меню
+как «Микрофон», из терминала запускается командой `mic-control`. Правило udev для доступа к микрофону пакет
+ставит сам, отдельная команда с паролем не нужна.
 
 - **Где работает:** Debian 13 и новее, Ubuntu 25.04 и новее, в том числе 26.04 LTS. Приложению нужны
   libadwaita 1.7 и WirePlumber 0.5. В Ubuntu 24.04 и Debian 12 они старее: там apt откажется ставить пакет
@@ -188,8 +197,8 @@ sudo apt install ./dist/mic-control_1.1.0_amd64.deb
 - **Голоса «Девушка» и «Брутальный»** звучат как задумано с Rubber Band 4 (пакет `librubberband3`, apt ставит
   его сам). Он есть в Ubuntu 26.04 и новее и в Debian 14. В Debian 13 и Ubuntu 25.04/25.10 его нет: там эти
   два голоса работают через более простой сдвиг и звучат мультяшно, всё остальное — так же.
-- **Архитектура** — та, на которой пакет собран: внутри скомпилированный модуль голоса. Пакет, собранный на
-  обычном ПК, — для amd64; для ARM (arm64) соберите его на arm64.
+- **Архитектура** — та, на которой пакет собран: внутри скомпилированный модуль голоса. Пакет из релизов — для
+  amd64; для ARM (arm64) соберите его на arm64.
 - Версия пакета берётся из `VERSION` в `mic_control/__init__.py`. В поле сопровождающего стоит заглушка, своё
   имя и почту можно подставить так: `MAINTAINER="Имя <почта>" ./build-deb.sh`.
 
@@ -203,6 +212,8 @@ systemctl --user disable --now mic-control-chain.service && rm -f ~/.config/syst
 ```
 
 ### Скрипт install.sh (без пакета)
+
+Запускается из папки с исходным кодом (команда `git clone` — выше):
 
 ```bash
 ./install.sh
