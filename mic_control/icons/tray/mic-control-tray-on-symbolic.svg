@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Panel icon: the mic is on. Symbolic: the panel paints it in its own text colour. -->
+  <g fill="#bebebe">
+    <rect x="5.5" y="1" width="5" height="8.5" rx="2.5"/>
+    <path d="M3 7.5a5 5 0 0 0 10 0h-1.5a3.5 3.5 0 0 1-7 0z"/>
+    <rect x="7.25" y="12" width="1.5" height="2.5"/>
+    <rect x="5" y="14" width="6" height="1.5" rx=".75"/>
+  </g>
+</svg>

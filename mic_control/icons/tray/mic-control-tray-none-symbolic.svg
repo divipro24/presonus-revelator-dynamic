@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Panel icon: no microphone. Symbolic and dimmed. -->
+  <defs>
+    <clipPath id="gap"><path d="M2.2 0H16V13.8zM0 2.2V16H13.8z"/></clipPath>
+  </defs>
+  <g fill="#bebebe" opacity=".5">
+    <g clip-path="url(#gap)">
+    <rect x="5.5" y="1" width="5" height="8.5" rx="2.5"/>
+    <path d="M3 7.5a5 5 0 0 0 10 0h-1.5a3.5 3.5 0 0 1-7 0z"/>
+    <rect x="7.25" y="12" width="1.5" height="2.5"/>
+    <rect x="5" y="14" width="6" height="1.5" rx=".75"/>
+    </g>
+    <path d="M.97 2.03 2.03.97l13 13-1.06 1.06z"/>
+  </g>
+</svg>

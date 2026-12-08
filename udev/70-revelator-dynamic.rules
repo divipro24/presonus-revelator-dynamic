@@ -1,0 +1,5 @@
+# PreSonus Revelator Dynamic: let the logged-in desktop user talk to the mic's control
+# interface (Mic Control app: hardware mute and gain). The app only uses USB interface 5
+# ("Revelator Dynamic CTRL"), never the firmware-update interface.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="194f", ATTR{idProduct}=="0d0a", TAG+="uaccess"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="194f", ATTR{idProduct}=="0d04", TAG+="uaccess"

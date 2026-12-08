@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.pyc
+
+# Built by build-deb.sh and install.sh
+dist/
+*.so
+*.so.tmp
